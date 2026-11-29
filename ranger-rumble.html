@@ -378,6 +378,20 @@ footer{border-top:1px solid var(--line);padding:40px 24px;text-align:center;colo
   </div>
 </section>
 
+<!-- DEFI DE RIVET -->
+<section class="reveal" id="defi">
+  <div class="kicker"><span data-l="en">MONTHLY EVENT</span><span data-l="fr">ÉVÉNEMENT MENSUEL</span></div>
+  <h2><span data-l="en">Rivet's Challenge</span><span data-l="fr">Défi de Rivet</span></h2>
+  <p class="intro"><span data-l="en">From the 1st to the 15th of every month, the Challenge opens in Elimination: chain wins to set your best streak. Connect to the internet before the 17th at midnight to send your score — late scores show up but earn no reward.</span><span data-l="fr">Du 1er au 15 de chaque mois, le Défi s'ouvre en mode Élimination : enchaîne les victoires pour établir ta meilleure série. Connecte-toi à internet avant le 17 à minuit pour envoyer ton score — les scores en retard s'affichent mais ne donnent pas de récompense.</span></p>
+  <div class="lb-wrap">
+    <div class="lb-head">
+      <div class="sub-h" style="margin:0">★ <span id="defi-saison"></span></div>
+      <div class="maj" id="defi-etat"></div>
+    </div>
+    <div id="defi-list"><div class="lb-loading"><span data-l="en">Loading…</span><span data-l="fr">Chargement…</span></div></div>
+  </div>
+</section>
+
 <!-- GALLERY -->
 <section class="reveal" id="archive">
   <div class="kicker"><span data-l="en">THE ARCHIVE</span><span data-l="fr">LES ARCHIVES</span></div>
@@ -505,7 +519,7 @@ function setLang(l){
   const NAV_FR={'Home':'Accueil','Map':'Carte','Story':'Histoire','News':'Actus','Preservation':'Préservation','Trades':'Échanges','About':'À propos','Open the tracker':'Ouvrir le tracker'};
   document.querySelectorAll('.nav-links a').forEach(a=>{ if(!a.dataset.en) a.dataset.en=a.textContent.trim(); const fr=NAV_FR[a.dataset.en]; if(fr) a.textContent=l==='fr'?fr:a.dataset.en; });
   if(!window._rrTitle) window._rrTitle=document.title; document.title=l==='fr'?'Projet Sauvegarde Ranger Rumble — Préserver le jeu mobile R&C | Ratchet Legacy':window._rrTitle;
-  renderSteps(); renderTabs(); renderMedia(); renderInside(); tick();
+  renderSteps(); renderTabs(); renderMedia(); renderInside(); tick(); if(typeof renderDefi==='function') renderDefi();
 }
 document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>setLang(b.dataset.set));
 const T=(en,fr)=>LANG==='fr'?fr:en;
@@ -654,6 +668,29 @@ async function renderLeaderboard(){
     el.innerHTML=h;
     const mj=document.getElementById('lb-maj');
     if(latest&&mj){ mj.textContent=(LANG==='fr'?'maj ':'upd. ')+new Date(latest).toLocaleDateString(LANG==='fr'?'fr-FR':'en-US',{day:'numeric',month:'short'}); }
+  }catch(e){ console.warn(e); el.innerHTML='<div class="lb-loading">—</div>'; }
+}
+async function renderDefi(){
+  const el=document.getElementById('defi-list'); if(!el) return;
+  const fr=LANG==='fr', now=new Date(), d=now.getDate();
+  // du 1er au 17 : saison du mois en cours ; ensuite : resultats du mois ecoule jusqu'au 1er
+  const ref=new Date(now.getFullYear(), now.getMonth(), 1);
+  const saison=ref.getFullYear()+'-'+String(ref.getMonth()+1).padStart(2,'0');
+  const mois=ref.toLocaleDateString(fr?'fr-FR':'en-US',{month:'long',year:'numeric'});
+  const sEl=document.getElementById('defi-saison'); if(sEl) sEl.textContent=(fr?'Saison ':'Season ')+mois;
+  const eEl=document.getElementById('defi-etat');
+  if(eEl) eEl.textContent = d<=15 ? (fr?'en cours · fin le 15':'live · ends on the 15th') : d<=17 ? (fr?'envoi des scores jusqu\'au 17':'scores accepted until the 17th') : (fr?'terminée · prochaine le 1er':'finished · next on the 1st');
+  try{
+    let rows=[];
+    if(sb){ const {data}=await sb.from('sauvegarde_defi').select('pseudo,score,updated_at').eq('saison',saison).order('score',{ascending:false}).order('updated_at',{ascending:true}).limit(10); rows=data||[]; }
+    else { const r=await fetch(SB_URL+'/rest/v1/sauvegarde_defi?select=pseudo,score,updated_at&saison=eq.'+saison+'&order=score.desc,updated_at.asc&limit=10',{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}}); rows=await r.json(); }
+    if(!rows.length){ el.innerHTML='<div class="lb-loading">'+(fr?'Aucun score pour l\'instant.':'No scores yet.')+'</div>'; return; }
+    const lim=new Date(ref.getFullYear(), ref.getMonth(), 18).getTime();
+    const MED={1:'🥇',2:'🥈',3:'🥉'}; let h='';
+    rows.forEach((p,i)=>{ const rk=i+1, late=p.updated_at&&Date.parse(p.updated_at)>=lim;
+      h+=`<div class="lb-row r${rk}"><div class="rk">${MED[rk]||rk}</div><div class="nm">${esc(p.pseudo)}${late?' <small style="color:var(--text-dim);font-weight:400">('+(fr?'hors délai':'late')+')</small>':''}</div><div class="sc">${Number(p.score)} <small style="font-size:.7rem;color:var(--text-dim)">${fr?'vict.':'wins'}</small></div></div>`;
+    });
+    el.innerHTML=h;
   }catch(e){ console.warn(e); el.innerHTML='<div class="lb-loading">—</div>'; }
 }
 setLang(LANG);
