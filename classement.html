@@ -128,7 +128,7 @@ footer{border-top:1px solid var(--line);padding:34px 24px;text-align:center;colo
     <div class="kicker"><span data-l="en">MONTHLY EVENT</span><span data-l="fr">ÉVÉNEMENT MENSUEL</span></div>
     <h2 style="font:900 1.6rem 'Orbitron',sans-serif;margin:0 0 6px"><span class="g" style="background:linear-gradient(120deg,var(--purple-light),var(--orange));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent"><span data-l="en">Rivet's Challenge</span><span data-l="fr">Défi de Rivet</span></span></h2>
     <div class="meta"><span class="pill" id="defi-saison"></span><span id="defi-etat"></span></div>
-    <p style="color:var(--text-mid);font-size:.92rem;margin:6px 0 18px"><span data-l="en">From the 1st to the 15th of every month, in Elimination: chain wins to set your best streak. Connect to the internet before the 17th at midnight to send your score — late scores show up but earn no reward.</span><span data-l="fr">Du 1er au 15 de chaque mois, en mode Élimination : enchaîne les victoires pour établir ta meilleure série. Connecte-toi à internet avant le 17 à minuit pour envoyer ton score — les scores en retard s'affichent mais ne donnent pas de récompense.</span></p>
+    <p style="color:var(--text-mid);font-size:.92rem;margin:6px 0 18px"><span data-l="en">From the 1st to the 15th of every month: a different mode every day, the same for everyone, and one match per day. Your place earns points (solo: +100, +75, +50, −5, −10, −15 · team: win +60, loss −10) and your points add up over the 15 days. An internet connection is needed when the match starts; scores are accepted until the 17th at midnight — late scores show up but earn no reward. <a href="arena.html#defi" style="color:var(--orange)">Full rules and rewards →</a></span><span data-l="fr">Du 1er au 15 de chaque mois : un mode différent chaque jour, le même pour tout le monde, et une partie par jour. Ta place rapporte des points (solo : +100, +75, +50, −5, −10, −15 · équipe : victoire +60, défaite −10) et tes points s'additionnent sur les 15 jours. Une connexion Internet est nécessaire au lancement de la partie ; les scores sont acceptés jusqu'au 17 à minuit — les scores en retard s'affichent mais ne donnent pas de récompense. <a href="arena.html#defi" style="color:var(--orange)">Règles complètes et récompenses →</a></span></p>
     <div id="defi-list"><div class="loading"><span data-l="en">Loading…</span><span data-l="fr">Chargement…</span></div></div>
   </div>
 
@@ -211,10 +211,11 @@ async function load(){
 async function renderDefi(){
   const el=document.getElementById('defi-list'); if(!el) return;
   const fr=LANG==='fr', now=new Date(), d=now.getDate();
-  const ref=new Date(now.getFullYear(), now.getMonth(), 1);
+  const ref=d<=17 ? new Date(now.getFullYear(), now.getMonth(), 1) : new Date(now.getFullYear(), now.getMonth()+1, 1);
   const saison=ref.getFullYear()+'-'+String(ref.getMonth()+1).padStart(2,'0');
   const mois=ref.toLocaleDateString(fr?'fr-FR':'en-US',{month:'long',year:'numeric'});
   document.getElementById('defi-saison').textContent=(fr?'Saison ':'Season ')+mois;
+  if(ref.getFullYear()===2026&&ref.getMonth()===11) document.getElementById('defi-saison').textContent+=(fr?' · rodage, les points ne comptent pas':' · trial run, points don\'t count');
   document.getElementById('defi-etat').textContent = d<=15 ? (fr?'En cours · fin le 15':'Live · ends on the 15th') : d<=17 ? (fr?'Envoi des scores jusqu\'au 17':'Scores accepted until the 17th') : (fr?'Terminée · prochaine saison le 1er':'Finished · next season on the 1st');
   try{
     let rows=[];
@@ -225,7 +226,7 @@ async function renderDefi(){
     rows.forEach((p,i)=>{ const rk=i+1, late=p.updated_at&&Date.parse(p.updated_at)>=lim;
       h+='<div class="row'+(p.pseudo===MOI?' me':'')+'"><div class="rank">'+(MED[rk]||rk)+'</div>'+
         '<div class="who"><span class="name">'+esc(p.pseudo)+'</span>'+(late?'<span class="stat">'+(fr?'Hors délai — pas de récompense':'Late — no reward')+'</span>':'')+'</div>'+
-        '<div class="score">'+nf(p.score)+'<small>'+(fr?'victoires d\'affilée':'wins in a row')+'</small></div></div>';
+        '<div class="score">'+nf(p.score)+'<small>'+(fr?'points':'points')+'</small></div></div>';
     });
     el.innerHTML=h;
   }catch(e){ el.innerHTML='<div class="loading" style="padding:24px 0">—</div>'; }
