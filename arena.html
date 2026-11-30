@@ -127,6 +127,15 @@ h2{font-family:'Orbitron',sans-serif;font-weight:900;font-size:clamp(1.4rem,3.6v
 footer{border-top:1px solid var(--line);padding:40px 24px;text-align:center;color:var(--text-dim);margin-top:60px;font-size:.8rem}
 .reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
 .reveal.in{opacity:1;transform:none}
+.dgrid{display:grid;grid-template-columns:1.25fr 1fr;gap:14px}
+.dcard{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.dh{font:700 .95rem 'Orbitron',sans-serif;margin-bottom:10px}
+.dsub{font-size:.74rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.dsteps{margin:0;padding-left:20px;color:var(--text-mid);font-size:.9rem}
+.dsteps li{margin-bottom:8px}.dsteps b{color:var(--text)}
+.drew{display:grid;grid-template-columns:34px 1fr;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:.88rem;color:var(--text-mid)}
+.drew:first-child{border-top:none}.drew .m{font:900 1rem 'Orbitron',sans-serif;text-align:center}
+@media(max-width:820px){.dgrid{grid-template-columns:1fr}}
 @media(max-width:620px){.grid,.modes{grid-template-columns:1fr}}
 .demo-bar{position:absolute;left:0;right:0;top:100%;padding:7px 16px;text-align:center;font-size:.78rem;font-weight:600;line-height:1.35;color:#ffd58a;background:rgba(60,40,8,.92);border-bottom:1px solid rgba(255,200,90,.35);backdrop-filter:blur(8px)}
 @media(max-width:560px){.demo-bar{font-size:.7rem;padding:6px 12px}}
@@ -187,6 +196,7 @@ footer{border-top:1px solid var(--line);padding:40px 24px;text-align:center;colo
     <div class="hbtns">
       <button class="btn btn-primary" onclick="goView('rank')">🌍 <span data-l="en">Global ranking</span><span data-l="fr">Classement mondial</span></button>
       <button class="btn btn-ghost" onclick="goView('troph')">🏆 <span data-l="en">Trophies</span><span data-l="fr">Trophées</span></button>
+      <button class="btn btn-ghost" onclick="goView('defi')">⚔️ <span data-l="en">Rivet's Challenge</span><span data-l="fr">Défi de Rivet</span></button>
     </div>
     <div class="scroll-hint">▼ <span data-l="en">RANKING &amp; TROPHIES</span><span data-l="fr">CLASSEMENT &amp; TROPHÉES</span></div>
   </div>
@@ -198,6 +208,7 @@ footer{border-top:1px solid var(--line);padding:40px 24px;text-align:center;colo
   <div class="switch">
     <button data-v="rank" class="on" onclick="setView('rank')">🌍 <span data-l="en">Ranking</span><span data-l="fr">Classement</span></button>
     <button data-v="troph" onclick="setView('troph')">🏆 <span data-l="en">Trophies</span><span data-l="fr">Trophées</span></button>
+    <button data-v="defi" onclick="setView('defi')">⚔️ <span data-l="en">Rivet's Challenge</span><span data-l="fr">Défi de Rivet</span></button>
   </div>
 
   <!-- RANK VIEW -->
@@ -232,6 +243,43 @@ footer{border-top:1px solid var(--line);padding:40px 24px;text-align:center;colo
     </div>
     <div class="tfilter" id="tfilter"></div>
     <div class="grid" id="grid"></div>
+  </div>
+
+  <!-- DEFI VIEW -->
+  <div id="view-defi" style="display:none">
+    <h2>⚔️ <span data-l="en">Rivet's Challenge</span><span data-l="fr">Défi de Rivet</span>
+      <span class="live" id="defi-live"><span class="d"></span><span id="defi-etat"></span></span>
+    </h2>
+    <div class="sub">
+      <span data-l="en">A monthly season in Elimination mode. The longer your winning streak, the higher you climb.</span>
+      <span data-l="fr">Une saison chaque mois, en mode Élimination. Plus ta série de victoires est longue, plus tu montes.</span>
+    </div>
+    <div class="dgrid">
+      <div class="dcard">
+        <div class="dh">📅 <span data-l="en">How a season works</span><span data-l="fr">Comment se passe une saison</span></div>
+        <ol class="dsteps">
+          <li><b><span data-l="en">1st → 15th</span><span data-l="fr">Du 1er au 15</span></b> — <span data-l="en">the Challenge appears in the game's Events. A new round starts every day at 1 am (Paris time).</span><span data-l="fr">le Défi apparaît dans les Événements du jeu. Une nouvelle manche démarre chaque jour à 1 h du matin (heure de Paris).</span></li>
+          <li><b><span data-l="en">Your score</span><span data-l="fr">Ton score</span></b> — <span data-l="en">your best winning streak in Elimination. Only your best round of the season counts.</span><span data-l="fr">ta meilleure série de victoires d'affilée en Élimination. Seule ta meilleure manche de la saison compte.</span></li>
+          <li><b><span data-l="en">Send it</span><span data-l="fr">L'envoi</span></b> — <span data-l="en">you can play offline; your score is sent automatically the next time you play with an internet connection. Deadline: the 17th at midnight.</span><span data-l="fr">tu peux jouer hors ligne ; ton score part tout seul la prochaine fois que tu joues avec internet. Date limite : le 17 à minuit.</span></li>
+          <li><b><span data-l="en">Results</span><span data-l="fr">Les résultats</span></b> — <span data-l="en">the final ranking is published on the 17th at midnight. Late scores still appear, but earn no reward.</span><span data-l="fr">le classement final est publié le 17 à minuit. Les scores en retard s'affichent quand même, mais sans récompense.</span></li>
+          <li><b><span data-l="en">16th → end of month</span><span data-l="fr">Du 16 à la fin du mois</span></b> — <span data-l="en">no Challenge: free play to train for the next season.</span><span data-l="fr">pas de Défi : jeu libre pour t'entraîner avant la saison suivante.</span></li>
+        </ol>
+      </div>
+      <div class="dcard">
+        <div class="dh">🎁 <span data-l="en">Rewards</span><span data-l="fr">Récompenses</span></div>
+        <div class="dsub"><span data-l="en">End of season — top of the website ranking</span><span data-l="fr">Fin de saison — haut du classement du site</span></div>
+        <div id="defi-rew-saison"></div>
+        <div class="dsub" style="margin-top:14px"><span data-l="en">Every day — your place in the round's table of 6 (in the game)</span><span data-l="fr">Chaque jour — ta place dans la table de 6 de la manche (dans le jeu)</span></div>
+        <div id="defi-rew-jour"></div>
+      </div>
+    </div>
+    <div class="rankwrap" style="margin-top:18px">
+      <div class="rankcard">
+        <div class="dh" style="margin-bottom:12px">🏁 <span id="defi-saison"></span></div>
+        <div class="podium" id="defi-podium"></div>
+        <div class="rows" id="defi-rows"><div class="loading"><span data-l="en">Loading…</span><span data-l="fr">Chargement…</span></div></div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -338,6 +386,8 @@ function setView(v){
   document.querySelectorAll('.switch button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   document.getElementById('view-rank').style.display=(v==='rank')?'':'none';
   document.getElementById('view-troph').style.display=(v==='troph')?'':'none';
+  document.getElementById('view-defi').style.display=(v==='defi')?'':'none';
+  if(v==='defi') loadDefi();
 }
 function goView(v){ setView(v); document.getElementById('hub').scrollIntoView({behavior:'smooth',block:'start'}); }
 
@@ -412,14 +462,58 @@ async function loadTroph(){
   renderTroph();
 }
 
-function setLang(l){ LANG=l; document.documentElement.lang=l; const NAV_FR={'Home':'Accueil','Map':'Carte','Story':'Histoire','News':'Actus','Preservation':'Préservation','Trades':'Échanges','About':'À propos','Open the tracker':'Ouvrir le tracker'}; document.querySelectorAll('.nav-links a').forEach(a=>{ if(!a.dataset.en) a.dataset.en=a.textContent.trim(); const fr=NAV_FR[a.dataset.en]; if(fr) a.textContent=l==='fr'?fr:a.dataset.en; }); document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.set===l)); try{localStorage.setItem('rl-lang',l);}catch(e){} renderModes(); renderRank(); renderTroph(); renderMyStats(); }
+function setLang(l){ LANG=l; document.documentElement.lang=l; const NAV_FR={'Home':'Accueil','Map':'Carte','Story':'Histoire','News':'Actus','Preservation':'Préservation','Trades':'Échanges','About':'À propos','Open the tracker':'Ouvrir le tracker'}; document.querySelectorAll('.nav-links a').forEach(a=>{ if(!a.dataset.en) a.dataset.en=a.textContent.trim(); const fr=NAV_FR[a.dataset.en]; if(fr) a.textContent=l==='fr'?fr:a.dataset.en; }); document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.set===l)); try{localStorage.setItem('rl-lang',l);}catch(e){} renderModes(); renderRank(); renderTroph(); renderMyStats(); if(typeof renderDefi==='function') renderDefi(); }
 document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.set)));
 
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in');}),{threshold:.1});
 document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
 
 if(location.hash==='#troph'||location.hash==='#trophees'){ setView('troph'); } else { setView('rank'); }
-setLang(LANG); loadRank(); loadTroph(); loadMyStats(); setInterval(loadRank,30000);
+
+/* ===== DEFI DE RIVET ===== */
+/* Recompenses de fin de saison : a ajuster ici */
+const DEFI_SAISON=[
+  {m:'🥇',fr:'10 000 crédits · 1 000 lorbes · 3 noyaux',en:'10,000 credits · 1,000 lorbs · 3 cores'},
+  {m:'🥈',fr:'7 500 crédits · 750 lorbes · 2 noyaux',en:'7,500 credits · 750 lorbs · 2 cores'},
+  {m:'🥉',fr:'5 000 crédits · 500 lorbes · 1 noyau',en:'5,000 credits · 500 lorbs · 1 core'},
+  {m:'🎖️',fr:'Tous les participants dans les délais : 500 crédits',en:'Every on-time player: 500 credits'}];
+/* Recompenses de manche (table de 6, reglage du jeu) */
+const DEFI_JOUR=[
+  {m:'1',fr:'3 000 crédits · 500 lorbes · 1 noyau',en:'3,000 credits · 500 lorbs · 1 core'},
+  {m:'2',fr:'2 500 crédits · 500 lorbes · 1 coffre',en:'2,500 credits · 500 lorbs · 1 chest'},
+  {m:'3',fr:'2 000 crédits · 500 lorbes · 1 coffre',en:'2,000 credits · 500 lorbs · 1 chest'},
+  {m:'4',fr:'1 500 crédits · 1 coffre',en:'1,500 credits · 1 chest'},
+  {m:'5',fr:'1 000 crédits · 1 coffre',en:'1,000 credits · 1 chest'},
+  {m:'6',fr:'500 crédits',en:'500 credits'}];
+let DEFI_ROWS=null, DEFI_AT=0;
+function defiRef(){ const n=new Date(); return new Date(n.getFullYear(),n.getMonth(),1); }
+function defiSaison(){ const r=defiRef(); return r.getFullYear()+'-'+String(r.getMonth()+1).padStart(2,'0'); }
+async function loadDefi(){
+  if(DEFI_ROWS && Date.now()-DEFI_AT<30000){ renderDefi(); return; }
+  try{
+    const r=await fetch(SB_URL+'/rest/v1/sauvegarde_defi?select=pseudo,score,updated_at&saison=eq.'+defiSaison()+'&order=score.desc,updated_at.asc&limit=50',{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}});
+    DEFI_ROWS=r.ok?await r.json():[]; DEFI_AT=Date.now();
+  }catch(e){ DEFI_ROWS=[]; }
+  renderDefi();
+}
+function renderDefi(){
+  const fr=LANG==='fr', d=new Date().getDate(), ref=defiRef();
+  const rew=l=>l.map(x=>'<div class="drew"><div class="m">'+x.m+'</div><div>'+esc(fr?x.fr:x.en)+'</div></div>').join('');
+  const rs=document.getElementById('defi-rew-saison'); if(!rs) return;
+  rs.innerHTML=rew(DEFI_SAISON); document.getElementById('defi-rew-jour').innerHTML=rew(DEFI_JOUR);
+  document.getElementById('defi-etat').textContent = d<=15 ? (fr?'EN COURS':'LIVE') : d<=17 ? (fr?'ENVOI DES SCORES':'SENDING SCORES') : (fr?'PROCHAINE LE 1ER':'NEXT ON THE 1ST');
+  document.getElementById('defi-saison').textContent=(fr?'Saison ':'Season ')+ref.toLocaleDateString(fr?'fr-FR':'en-US',{month:'long',year:'numeric'});
+  const pod=document.getElementById('defi-podium'), rows=document.getElementById('defi-rows');
+  if(DEFI_ROWS===null){ return; }
+  if(!DEFI_ROWS.length){ pod.innerHTML=''; rows.innerHTML='<div class="loading">'+(fr?(d<=15?'Aucun score pour l\'instant — sois le premier !':'Pas encore de score pour cette saison.'):(d<=15?'No scores yet — be the first!':'No scores for this season yet.'))+'</div>'; return; }
+  const lim=new Date(ref.getFullYear(),ref.getMonth(),18).getTime();
+  const unit=fr?'victoires d\'affilée':'wins in a row';
+  pod.innerHTML=[1,0,2].map(i=>{ const p=DEFI_ROWS[i]; if(!p) return ''; const rk=i+1;
+    return '<div class="pod p'+rk+'"><div class="rk">'+MED[rk]+'</div><div class="nm">'+esc(p.pseudo)+'</div><div class="sc">'+nf(p.score)+'</div><div class="mm">'+unit+'</div></div>'; }).join('');
+  rows.innerHTML=DEFI_ROWS.map((p,i)=>{ const rk=i+1, late=p.updated_at&&Date.parse(p.updated_at)>=lim;
+    return '<div class="row'+(p.pseudo===MOI?' me':'')+'"><div class="r">'+(MED[rk]||rk)+'</div><div class="who">'+esc(p.pseudo)+(late?'<span class="st">'+(fr?'Hors délai — pas de récompense':'Late — no reward')+'</span>':'')+'</div><div class="sc">'+nf(p.score)+'<small>'+unit+'</small></div></div>'; }).join('');
+}
+setLang(LANG); if(location.hash==='#defi') setView('defi'); loadRank(); loadTroph(); loadMyStats(); setInterval(loadRank,30000);
 </script>
 <script src="back-nav.js?v=1"></script>
 </body>
