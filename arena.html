@@ -484,14 +484,14 @@ const DEFI_SAISON=[
   {m:'11+',fr:'100 crédits, pour tous les autres participants dans les délais',en:'100 credits for every other on-time player'}];
 /* Recompenses de manche (table de 6, reglage du jeu) */
 const DEFI_JOUR=[
-  {m:'👤',fr:'Modes solo (Élimination, Roi des Boulons, Mêlée générale) :',en:'Solo modes (Elimination, Bolt King, Free-for-all):'},
+  {m:'👤',fr:'Modes solo (Dernier Survivant, Course aux Boulons, Total Rumble) :',en:'Solo modes (Last Stand, Bolt Race, Total Rumble):'},
   {m:'1',fr:'+100 points',en:'+100 points'},
   {m:'2',fr:'+75 points',en:'+75 points'},
   {m:'3',fr:'+50 points',en:'+50 points'},
   {m:'4',fr:'−5 points',en:'−5 points'},
   {m:'5',fr:'−10 points',en:'−10 points'},
   {m:'6',fr:'−15 points',en:'−15 points'},
-  {m:'👥',fr:'Modes en équipe (Blast Ball, Team Total Rumble, Contrôle de zone) : victoire +60, défaite −10',en:'Team modes (Blast Ball, Team Total Rumble, Zone Control): win +60, loss −10'}];
+  {m:'👥',fr:'Modes en équipe (Balle-Bombe, Total Rumble en équipe, Contrôle de zone) : victoire +60, défaite −10',en:'Team modes (Blast Ball, Team Total Rumble, Zone Control): win +60, loss −10'}];
 let DEFI_ROWS=null, DEFI_AT=0;
 function defiRef(){ const n=new Date(); return new Date(n.getFullYear(),n.getMonth(),1); }
 function defiSaison(){ const r=defiRef(); return r.getFullYear()+'-'+String(r.getMonth()+1).padStart(2,'0'); }
