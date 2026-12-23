@@ -740,8 +740,28 @@ textarea.ta-auto.agrandi{position:fixed;inset:4vh 4vw;width:auto;height:auto;
         <button type="button" class="btn btn-ghost" style="padding:6px 12px;font-size:.75rem" onclick="cleanScan('category')">Categories</button>
         <button type="button" class="btn btn-ghost" style="padding:6px 12px;font-size:.75rem" onclick="cleanScan('region')">Regions</button>
         <button type="button" class="btn btn-ghost" style="padding:6px 12px;font-size:.75rem" onclick="cleanDupes()">⧉ Duplicate objects</button>
+        <button type="button" class="btn btn-ghost" style="padding:6px 12px;font-size:.75rem" onclick="dblList()">🔍 Doublons potentiels</button>
       </div>
       <div id="clean-out" style="max-height:380px;overflow-y:auto"></div>
+    </div>
+
+    <!-- COMPARAISON DE DOUBLONS -->
+    <div id="dbl-modal" style="display:none;position:fixed;inset:0;z-index:310;background:rgba(5,6,12,.92);backdrop-filter:blur(6px);align-items:flex-start;justify-content:center;padding:16px;overflow-y:auto">
+      <div style="max-width:980px;width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:18px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <h2 style="font-size:1.05rem;margin:0">🔍 Comparer deux fiches</h2>
+          <button onclick="dblClose()" style="background:rgba(255,255,255,.1);border:none;color:#fff;width:32px;height:32px;border-radius:8px;font-size:1rem;cursor:pointer">✕</button>
+        </div>
+        <div id="dbl-why" style="font-size:.8rem;color:var(--text-dim);margin-bottom:12px"></div>
+        <div class="msg" id="dbl-msg"></div>
+        <div id="dbl-cmp" style="display:grid;grid-template-columns:1fr 1fr;gap:12px"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;justify-content:center">
+          <button type="button" class="btn btn-ghost" onclick="dblSeparate()">↔ Garder séparées</button>
+          <button type="button" class="btn btn-primary" id="dbl-keep-a" onclick="dblMerge(0)">Fusionner, garder la gauche</button>
+          <button type="button" class="btn btn-primary" id="dbl-keep-b" onclick="dblMerge(1)">Fusionner, garder la droite</button>
+        </div>
+        <div style="font-size:.72rem;color:var(--text-dim);margin-top:10px;text-align:center">La fusion reporte sur la fiche gardée les ventes, les objets des collections, les annonces, les notes « À vérifier » et toutes les cases vides (photos, code-barres, référence…). La fiche supprimée part dans la corbeille.</div>
+      </div>
     </div>
 
     <!-- OBJECT FORM MODAL -->
@@ -2372,6 +2392,71 @@ async function dupMerge(gi){
   showMsg('clean-msg',(data||drops.length)+' duplicate(s) removed ✓',true);
   await loadObjs();
   cleanDupes();
+}
+
+// ── Doublons potentiels : comparaison côte à côte ──
+let DBL_LIST=[], DBL_CUR=null;
+async function dblList(){
+  const out=document.getElementById('clean-out');
+  out.innerHTML='<div style="color:var(--text-dim);font-size:.82rem">Chargement…</div>';
+  const {data,error}=await sb.from('catalog_doublons').select('*').eq('statut','a_voir').order('id');
+  if(error){ out.innerHTML='<div style="color:var(--red,#FF4D6A);font-size:.82rem">'+esc(error.message)+'</div>'; return; }
+  DBL_LIST=data||[];
+  if(!DBL_LIST.length){ out.innerHTML='<div style="color:var(--green);font-size:.82rem">✓ Aucun doublon potentiel à examiner.</div>'; return; }
+  const ids=[...new Set(DBL_LIST.flatMap(p=>[p.a,p.b]))];
+  const {data:fiches}=await sb.from('catalog').select('id,name,image_url,region,edition,platform').in('id',ids);
+  const F={}; (fiches||[]).forEach(f=>F[f.id]=f);
+  const th=u=>u?(u.includes('res.cloudinary.com')&&!/\/upload\/[a-z]_/.test(u)?u.replace('/image/upload/','/image/upload/c_limit,w_120,h_120/'):u):'';
+  const mini=f=>f?'<div style="display:flex;gap:6px;align-items:center;flex:1;min-width:0">'
+    +(f.image_url?'<img src="'+esc(th(f.image_url))+'" style="width:42px;height:42px;object-fit:contain;background:rgba(255,255,255,.05);border-radius:6px;flex-shrink:0">':'<div style="width:42px;height:42px;border-radius:6px;background:rgba(255,255,255,.05);flex-shrink:0"></div>')
+    +'<div style="min-width:0;font-size:.74rem"><b>'+f.id+'</b> '+esc(f.name||'')+'<div style="color:var(--text-dim)">'+esc([f.platform,f.region,f.edition].filter(Boolean).join(' · '))+'</div></div></div>':'<div style="flex:1">?</div>';
+  out.innerHTML='<div style="font-size:.78rem;color:var(--text-dim);margin-bottom:8px">'+DBL_LIST.length+' paire(s) à examiner. Clique sur une paire pour comparer les deux fiches.</div>'
+    + DBL_LIST.map((p,i)=>'<div onclick="dblOpen('+i+')" style="cursor:pointer;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:6px">'
+      +'<div style="display:flex;gap:8px;align-items:center">'+mini(F[p.a])+'<span style="opacity:.6">⇄</span>'+mini(F[p.b])+'</div>'
+      +(p.conseil?'<div style="font-size:.72rem;color:var(--text-dim);margin-top:5px">💡 '+esc(p.conseil)+'</div>':'')+'</div>').join('');
+}
+async function dblOpen(i){
+  const p=DBL_LIST[i]; if(!p) return; DBL_CUR=p;
+  document.getElementById('dbl-msg').innerHTML='';
+  document.getElementById('dbl-why').innerHTML=esc(p.raison||'')+(p.conseil?'<br><b>Conseil :</b> '+esc(p.conseil):'');
+  const cols='id,name,category,platform,region,edition,year,languages,barcode,barcode_supplement,reference,image_url,image_back,description,description_attente';
+  const {data}=await sb.from('catalog').select(cols).in('id',[p.a,p.b]);
+  const A=(data||[]).find(f=>f.id===p.a)||{}, B=(data||[]).find(f=>f.id===p.b)||{};
+  const cnt=async id=>{ const r=await sb.from('catalog_sales').select('id',{count:'exact',head:true}).eq('catalog_id',id); return r.count||0; };
+  const cnti=async id=>{ const r=await sb.from('items').select('id',{count:'exact',head:true}).eq('catalog_id',id); return r.count||0; };
+  const [va,vb,ia,ib]=await Promise.all([cnt(p.a),cnt(p.b),cnti(p.a),cnti(p.b)]);
+  A._v=va; B._v=vb; A._i=ia; B._i=ib;
+  const rows=[['Nom','name'],['Catégorie','category'],['Plateforme','platform'],['Région','region'],['Édition','edition'],['Année','year'],['Langues','languages'],['Code-barres','barcode'],['Référence','reference'],['Ventes','_v'],['Dans les collections','_i']];
+  const big=u=>u?(u.includes('res.cloudinary.com')&&!/\/upload\/[a-z]_/.test(u)?u.replace('/image/upload/','/image/upload/c_limit,w_500,h_500/'):u):'';
+  const card=(F,O)=>'<div style="border:1px solid var(--line);border-radius:12px;padding:10px">'
+    +'<div style="display:flex;gap:6px;margin-bottom:8px">'
+    +(F.image_url?'<a href="'+esc(F.image_url)+'" target="_blank" style="flex:1"><img src="'+esc(big(F.image_url))+'" style="width:100%;height:230px;object-fit:contain;background:rgba(255,255,255,.04);border-radius:8px"></a>':'<div style="flex:1;height:230px;display:flex;align-items:center;justify-content:center;border-radius:8px;background:rgba(255,255,255,.04);font-size:.75rem;color:var(--text-dim)">Pas de photo</div>')
+    +(F.image_back?'<a href="'+esc(F.image_back)+'" target="_blank" style="flex:1"><img src="'+esc(big(F.image_back))+'" style="width:100%;height:230px;object-fit:contain;background:rgba(255,255,255,.04);border-radius:8px"></a>':'')
+    +'</div><div style="font-size:.78rem;font-weight:700;margin-bottom:6px">#'+F.id+'</div>'
+    +rows.map(([l,k])=>{ const v=F[k]==null?'':String(F[k]); const diff=String(O[k]==null?'':O[k])!==v;
+      return '<div style="display:flex;gap:6px;font-size:.76rem;padding:2px 0;'+(diff?'background:rgba(255,200,0,.12);border-radius:4px':'')+'"><span style="color:var(--text-dim);min-width:110px">'+l+'</span><span>'+(v?esc(v):'<i style="opacity:.5">vide</i>')+'</span></div>'; }).join('')
+    +'<div style="font-size:.74rem;margin-top:8px;color:var(--text-dim);white-space:pre-wrap">'+esc((F.description||F.description_attente||'').slice(0,600))+'</div></div>';
+  document.getElementById('dbl-cmp').innerHTML=card(A,B)+card(B,A);
+  document.getElementById('dbl-keep-a').textContent='Fusionner, garder #'+A.id;
+  document.getElementById('dbl-keep-b').textContent='Fusionner, garder #'+B.id;
+  document.getElementById('dbl-modal').style.display='flex';
+}
+function dblClose(){ document.getElementById('dbl-modal').style.display='none'; DBL_CUR=null; }
+async function dblSeparate(){
+  if(!DBL_CUR) return;
+  const {error}=await sb.from('catalog_doublons').update({statut:'separees',decide_le:new Date().toISOString()}).eq('id',DBL_CUR.id);
+  if(error){ showMsg('dbl-msg',error.message,false); return; }
+  dblClose(); showToast2('Gardées séparées ✓'); dblList();
+}
+async function dblMerge(side){
+  if(!DBL_CUR) return;
+  const keep=side===0?DBL_CUR.a:DBL_CUR.b, drop=side===0?DBL_CUR.b:DBL_CUR.a;
+  if(!confirm('Fusionner la fiche #'+drop+' dans la fiche #'+keep+' ? La fiche #'+drop+' sera supprimée (corbeille), ses ventes et objets reportés sur #'+keep+'.')) return;
+  const {data,error}=await sb.rpc('fusionner_fiches',{p_garder:keep,p_supprimer:drop});
+  if(error){ showMsg('dbl-msg', /fusionner_fiches/.test(error.message)?'La fonction de fusion n\'est pas encore installée dans Supabase.':error.message, false); return; }
+  dblClose(); showToast2('Fusionnées ✓ ('+((data&&data.ventes_reportees)||0)+' vente(s) reportée(s))');
+  if(typeof loadObjs==='function') await loadObjs();
+  dblList();
 }
 
 // Move an object up/down within its category (swaps sort_order)
